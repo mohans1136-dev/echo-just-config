@@ -1,0 +1,163 @@
+# Cordova Android Plugin in Kotlin (`cordova-plugin-echo`)
+
+A simple Apache Cordova Android plugin written in **Kotlin**, based on the tutorial by Erisu (*The Web Tub*). This repository is structured for standard Cordova Mobile Applications as well as **OutSystems Mobile Applications**.
+
+---
+
+## 📁 Repository Structure
+
+```
+echo-just-config/
+├── package.json
+├── plugin.xml
+├── www/
+│   └── echo.js
+└── src/
+    └── android/
+        └── org/
+            └── apache/
+                └── cordova/
+                    └── plugin/
+                        └── echo/
+                            └── Echo.kt
+```
+
+---
+
+## 🚀 Key Concepts: Kotlin in Cordova
+
+Native Kotlin support was introduced in `cordova-android@9.0.0+`.
+
+In `plugin.xml`, Kotlin support is declared via the following `<preference>` tags inside `<config-file target="res/xml/config.xml">`:
+
+```xml
+<preference name="GradlePluginKotlinEnabled" value="true" />
+<preference name="GradlePluginKotlinCodeStyle" value="official" />
+<preference name="GradlePluginKotlinVersion" value="1.9.24" />
+```
+
+This instructs the Cordova Android build system (and OutSystems MABS) to enable the Kotlin Gradle plugin during Android compilation.
+
+---
+
+## 💻 API Reference
+
+### 1. `cordova.plugins.echo.echo(phrase, successCallback, errorCallback)`
+
+Executes a synchronous echo returning the string back.
+
+```javascript
+cordova.plugins.echo.echo(
+    "Hello from OutSystems!",
+    function(result) {
+        console.log("Success:", result); // Output: "Hello from OutSystems!"
+    },
+    function(error) {
+        console.error("Error:", error);
+    }
+);
+```
+
+### 2. `cordova.plugins.echo.echoAsync(phrase, successCallback, errorCallback)`
+
+Executes an asynchronous echo using `cordova.threadPool`, returning a JSON payload.
+
+```javascript
+cordova.plugins.echo.echoAsync(
+    "Hello Async!",
+    function(response) {
+        console.log("Status:", response.status);     // "success"
+        console.log("Message:", response.message);   // "Hello Async!"
+        console.log("Language:", response.language); // "Kotlin"
+        console.log("Timestamp:", response.timestamp);
+    },
+    function(error) {
+        console.error("Error:", error);
+    }
+);
+```
+
+---
+
+## ⚡ Integration with OutSystems Mobile Apps
+
+To use this Kotlin plugin in OutSystems Reactive / Mobile Applications:
+
+### Step 1: Package the Plugin
+
+You can reference this plugin in OutSystems either via a Git URL or a ZIP package:
+
+- **Git Repository**: Push this directory to your Git server (e.g. `https://github.com/your-org/cordova-plugin-echo.git`).
+- **ZIP File**: Zip the contents of the `echo-just-config` directory and host it on an accessible HTTPS URL or upload it to OutSystems Resource assets.
+
+### Step 2: Add Extensibility Configurations in OutSystems Service Studio
+
+In your OutSystems Mobile Module:
+1. Open the Module Properties in Service Studio.
+2. Edit **Extensibility Configurations**.
+3. Add the JSON configuration referencing your plugin:
+
+#### Using Git URL:
+```json
+{
+    "plugin": {
+        "url": "https://github.com/your-org/cordova-plugin-echo.git"
+    }
+}
+```
+
+#### Using ZIP URL:
+```json
+{
+    "plugin": {
+        "url": "https://your-domain.com/plugins/cordova-plugin-echo.zip"
+    }
+}
+```
+
+### Step 3: Call the Plugin in OutSystems JavaScript Node
+
+Inside a Client Action in Service Studio, add a **JavaScript Element**:
+
+```javascript
+if (window.cordova && window.cordova.plugins && window.cordova.plugins.echo) {
+    window.cordova.plugins.echo.echo(
+        $parameters.InputMessage,
+        function(result) {
+            $parameters.OutputMessage = result;
+            $parameters.Success = true;
+            $resolve();
+        },
+        function(error) {
+            $parameters.ErrorMessage = error;
+            $parameters.Success = false;
+            $resolve();
+        }
+    );
+} else {
+    $parameters.ErrorMessage = "Plugin not available on this platform/device.";
+    $parameters.Success = false;
+    $resolve();
+}
+```
+
+---
+
+## 🛠️ Testing in Standard Cordova CLI
+
+1. Create a Cordova app:
+   ```bash
+   cordova create testApp com.example.testapp TestApp
+   cd testApp
+   cordova platform add android@12.0.0
+   ```
+
+2. Add this plugin from local path:
+   ```bash
+   cordova plugin add ../echo-just-config
+   ```
+
+3. Build and run:
+   ```bash
+   cordova run android
+   ```
