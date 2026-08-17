@@ -77,6 +77,25 @@ cordova.plugins.echo.echoAsync(
 );
 ```
 
+### 3. `cordova.plugins.echo.add(num1, num2, successCallback, errorCallback)`
+
+Adds two numbers natively in Kotlin and returns a JSON payload containing `sum`, `num1`, and `num2`.
+
+```javascript
+cordova.plugins.echo.add(
+    15.5,
+    24.5,
+    function(response) {
+        console.log("Num1:", response.num1); // 15.5
+        console.log("Num2:", response.num2); // 24.5
+        console.log("Sum:", response.sum);   // 40
+    },
+    function(error) {
+        console.error("Error:", error);
+    }
+);
+```
+
 ---
 
 ## ⚡ Integration with OutSystems Mobile Apps
@@ -120,11 +139,37 @@ In your OutSystems Mobile Module:
 Inside a Client Action in Service Studio, add a **JavaScript Element**:
 
 ```javascript
+// Calling Echo
 if (window.cordova && window.cordova.plugins && window.cordova.plugins.echo) {
     window.cordova.plugins.echo.echo(
         $parameters.InputMessage,
         function(result) {
             $parameters.OutputMessage = result;
+            $parameters.Success = true;
+            $resolve();
+        },
+        function(error) {
+            $parameters.ErrorMessage = error;
+            $parameters.Success = false;
+            $resolve();
+        }
+    );
+} else {
+    $parameters.ErrorMessage = "Plugin not available on this platform/device.";
+    $parameters.Success = false;
+    $resolve();
+}
+```
+
+#### Calling Addition in OutSystems JavaScript Node:
+
+```javascript
+if (window.cordova && window.cordova.plugins && window.cordova.plugins.echo) {
+    window.cordova.plugins.echo.add(
+        $parameters.Number1,
+        $parameters.Number2,
+        function(response) {
+            $parameters.ResultSum = response.sum;
             $parameters.Success = true;
             $resolve();
         },

@@ -34,6 +34,12 @@ class Echo : CordovaPlugin() {
                 this.echoAsync(message, callbackContext)
                 true
             }
+            "add" -> {
+                val num1 = args.optDouble(0, Double.NaN)
+                val num2 = args.optDouble(1, Double.NaN)
+                this.add(num1, num2, callbackContext)
+                true
+            }
             else -> false
         }
     }
@@ -59,6 +65,20 @@ class Echo : CordovaPlugin() {
             } else {
                 callbackContext.error("Expected one non-empty string argument.")
             }
+        }
+    }
+
+    private fun add(num1: Double, num2: Double, callbackContext: CallbackContext) {
+        if (num1.isNaN() || num2.isNaN()) {
+            callbackContext.error("Expected two valid numeric arguments.")
+        } else {
+            val sum = num1 + num2
+            val response = JSONObject().apply {
+                put("num1", num1)
+                put("num2", num2)
+                put("sum", sum)
+            }
+            callbackContext.success(response)
         }
     }
 }

@@ -34,6 +34,25 @@ var Echo = {
             return;
         }
         exec(successCallback, errorCallback, 'Echo', 'echoAsync', [phrase]);
+    },
+
+    /**
+     * Add two numbers in native Kotlin
+     * @param {number} num1 - First number
+     * @param {number} num2 - Second number
+     * @param {function} successCallback - Callback returning JSON object with sum
+     * @param {function} errorCallback - Callback on error
+     */
+    add: function (num1, num2, successCallback, errorCallback) {
+        var n1 = parseFloat(num1);
+        var n2 = parseFloat(num2);
+        if (isNaN(n1) || isNaN(n2)) {
+            if (typeof errorCallback === 'function') {
+                errorCallback('Expected two valid numeric arguments.');
+            }
+            return;
+        }
+        exec(successCallback, errorCallback, 'Echo', 'add', [n1, n2]);
     }
 };
 
